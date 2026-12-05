@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#5d0a15" />
+  <title>Christmas Carols Live Tracker — Lourdhu Madha Anbiyam</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-grid">
+        <div class="header-copy">
+          <div class="header-kicker">St. Theresa Church, Othakalmandapam</div>
+          <h1 id="eventTitle">Lourdhu Madha Anbiyam Christmas Carols</h1>
+          <div class="header-meta">
+            <span>Starts 4:30 PM</span>
+            <div id="liveIndicator" class="live-pill offline" title="Live connection status">
+              <span class="live-dot"></span>
+              <span id="liveText">Connecting</span>
+            </div>
+          </div>
+        </div>
+        <div class="santa-frame">
+          <img src="/images/santa.png" alt="Santa Claus" class="santa-img" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="top-action-bar">
+      <span class="route-caption">Live Carol Route</span>
+      <button id="openTimelineBtn" class="timeline-corner-btn" type="button" aria-expanded="false">
+        Full Timeline (32)
+      </button>
+    </div>
+
+    <section class="card hero-card is-large" id="heroCard">
+      <div class="hero-label">
+        <span>Right Now</span>
+        <span id="lastUpdated" class="hero-updated">Loading...</span>
+      </div>
+
+      <div id="heroContent"></div>
+
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span id="progressText">0 of 32 houses visited</span>
+          <span id="remainingText">32 remaining</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card my-house-card" id="myHouseCard">
+      <div class="my-house-head">
+        <span class="my-house-kicker">Check Your House</span>
+        <button id="changeHouseBtn" class="link-btn hidden" type="button">Change</button>
+      </div>
+
+      <div id="housePickerWrap">
+        <input
+          id="myHouseInput"
+          class="my-house-input"
+          type="search"
+          placeholder="Type your name or house # (e.g. Sekar)..."
+          aria-label="Type your family name or house number"
+          autocomplete="off"
+        />
+        <div id="houseMatchesWrap"></div>
+      </div>
+
+      <div id="houseStatusWrap" class="hidden"></div>
+    </section>
+
+    <footer class="footer">
+      Lourdhu Madha Anbiyam Christmas Carols • <a href="/admin">Admin Login</a>
+    </footer>
+  </main>
+
+  <div id="timelineDrawerBackdrop" class="drawer-backdrop" aria-hidden="true">
+    <aside class="timeline-drawer" role="dialog" aria-modal="true" aria-labelledby="timelineTitle">
+      <div class="drawer-header">
+        <div class="timeline-head">
+          <h3 id="timelineTitle">Route Timeline (1–32)</h3>
+          <div class="drawer-head-actions">
+            <button id="jumpCurrentBtn" class="mini-btn" type="button">Current</button>
+            <button id="closeTimelineBtn" class="mini-btn" type="button" style="color: var(--ink);">Close</button>
+          </div>
+        </div>
+
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Find family name or house #..."
+          aria-label="Search stops by family name or number"
+        />
+
+        <div class="segmented-tabs" role="tablist" aria-label="Filter timeline">
+          <button class="seg-btn active" type="button" data-filter="all">All</button>
+          <button class="seg-btn" type="button" data-filter="active">Now</button>
+          <button class="seg-btn" type="button" data-filter="remaining">Waiting</button>
+          <button class="seg-btn" type="button" data-filter="completed">Visited</button>
+        </div>
+      </div>
+
+      <div class="drawer-body">
+        <div id="timelineTrack" class="timeline-track"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

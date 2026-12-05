@@ -1,0 +1,15 @@
+{
+  "name": "christmas-carols-tracker",
+  "version": "1.0.0",
+  "description": "Manual live progress tracker (stops 1-32) for Lourdhu Madha Anbiyam Christmas Carols",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
