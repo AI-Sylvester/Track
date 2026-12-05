@@ -3,8 +3,11 @@ import {
   formatTime,
   getMyStopEstimate,
   getNextUpcomingStop,
+  startLiveClock,
   subscribeLiveState,
 } from './shared.js';
+
+startLiveClock();
 
 const MY_STOP_KEY = 'carols_my_stop_id';
 

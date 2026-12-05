@@ -5,8 +5,11 @@ import {
   getNextUpcomingStop,
   getPrevUpcomingStop,
   renderStatusBadge,
+  startLiveClock,
   subscribeLiveState,
 } from './shared.js';
+
+startLiveClock();
 
 const PIN_STORAGE_KEY = 'carols_admin_pin';
 

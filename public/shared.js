@@ -13,6 +13,23 @@ export function formatTime(iso) {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
+export function startLiveClock(elementId = 'currentTimeText') {
+  const el = document.getElementById(elementId);
+  if (!el) return () => {};
+
+  function update() {
+    el.textContent = new Date().toLocaleTimeString([], {
+      hour: 'numeric',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+  }
+
+  update();
+  const timer = setInterval(update, 1000);
+  return () => clearInterval(timer);
+}
+
 export function escapeHtml(str) {
   return String(str)
     .replaceAll('&', '&amp;')

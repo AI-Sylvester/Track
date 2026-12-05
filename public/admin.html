@@ -10,14 +10,21 @@
 <body>
   <header class="header">
     <div class="container">
+      <div class="header-topbar">
+        <div class="clock-pill" aria-live="off">
+          <span class="clock-label">Time</span>
+          <span id="currentTimeText">--:--</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <a href="/" class="btn btn-header">Public View</a>
+          <button id="logoutBtn" class="btn btn-header hidden" type="button">Lock</button>
+        </div>
+      </div>
+
       <div class="header-grid">
         <div class="header-copy">
           <div class="header-kicker">Single Admin Console</div>
           <h1>Christmas Carols Control</h1>
-          <div class="header-meta">
-            <a href="/" class="btn btn-header">Public View</a>
-            <button id="logoutBtn" class="btn btn-header hidden" type="button">Lock</button>
-          </div>
         </div>
         <div class="santa-frame">
           <img src="/images/santa.png" alt="Santa Claus" class="santa-img" />
