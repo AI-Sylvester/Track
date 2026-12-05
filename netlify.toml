@@ -1,6 +1,10 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
+  command = "npm test"
   publish = "public"
   functions = "netlify/functions"
+  environment = { NODE_VERSION = "22" }
 
 [functions]
   node_bundler = "esbuild"
