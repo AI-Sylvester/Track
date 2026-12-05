@@ -163,17 +163,30 @@ export function getMyStopEstimate(stop, state) {
 
 export function subscribeLiveState({ onState, onConnectionChange }) {
   let eventSource = null;
-  let fallbackTimer = null;
+  let pollTimer = null;
+  let sseActive = false;
+  let stopped = false;
+
+  function schedulePoll(intervalMs) {
+    clearInterval(pollTimer);
+    if (stopped) return;
+    pollTimer = setInterval(fetchOnce, intervalMs);
+  }
 
   async function fetchOnce() {
     try {
       const res = await fetch('/api/state', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
+        onConnectionChange?.(true);
         onState(data);
+      } else if (!sseActive) {
+        onConnectionChange?.(false);
       }
     } catch {
-      // Ignore transient fetch errors during reconnect.
+      if (!sseActive) {
+        onConnectionChange?.(false);
+      }
     }
   }
 
@@ -182,12 +195,15 @@ export function subscribeLiveState({ onState, onConnectionChange }) {
     eventSource = new EventSource('/api/stream');
 
     eventSource.addEventListener('open', () => {
+      sseActive = true;
       onConnectionChange?.(true);
+      schedulePoll(30000);
     });
 
     eventSource.addEventListener('state', (event) => {
       try {
         const parsed = JSON.parse(event.data);
+        sseActive = true;
         onConnectionChange?.(true);
         onState(parsed);
       } catch {
@@ -196,16 +212,25 @@ export function subscribeLiveState({ onState, onConnectionChange }) {
     });
 
     eventSource.addEventListener('error', () => {
+      if (!sseActive) {
+        // Serverless host (e.g., Netlify) without persistent SSE: switch cleanly to 4s polling.
+        eventSource.close();
+        schedulePoll(4000);
+        return;
+      }
+      sseActive = false;
       onConnectionChange?.(false);
+      schedulePoll(4000);
     });
   }
 
   fetchOnce();
   connect();
-  fallbackTimer = setInterval(fetchOnce, 30000);
+  schedulePoll(4000);
 
   return () => {
-    clearInterval(fallbackTimer);
+    stopped = true;
+    clearInterval(pollTimer);
     if (eventSource) eventSource.close();
   };
 }

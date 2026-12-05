@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { applyAction, createInitialState, StateError, toPublicState } from '../src/state.js';
 import { createApp } from '../src/server.js';
+import { createNetlifyHandler } from '../netlify/functions/api.mjs';
 import { getMyStopEstimate } from '../public/shared.js';
 
 test('linear workflow 1 -> 32 through Start, On Location, Completed, Next Location', () => {
@@ -200,4 +201,52 @@ test('HTTP API enforces admin PIN and broadcasts updates via SSE', async () => {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('Netlify serverless handler persists state in blob store and enforces PIN', async () => {
+  const memory = new Map();
+  const mockStore = {
+    async get(key) {
+      return memory.has(key) ? JSON.parse(memory.get(key)) : null;
+    },
+    async setJSON(key, val) {
+      memory.set(key, JSON.stringify(val));
+    },
+  };
+  const handler = createNetlifyHandler({
+    getBlobStore: () => mockStore,
+    getAdminPin: () => '4321',
+  });
+
+  const stateRes = await handler(new Request('https://example.netlify.app/api/state'));
+  assert.equal(stateRes.status, 200);
+  const initial = await stateRes.json();
+  assert.equal(initial.counts.total, 32);
+  assert.equal(initial.event.status, 'not_started');
+
+  const unauthRes = await handler(
+    new Request('https://example.netlify.app/api/admin/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-pin': '0000' },
+      body: JSON.stringify({ action: 'start' }),
+    })
+  );
+  assert.equal(unauthRes.status, 401);
+
+  const startRes = await handler(
+    new Request('https://example.netlify.app/api/admin/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-pin': '4321' },
+      body: JSON.stringify({ action: 'start' }),
+    })
+  );
+  assert.equal(startRes.status, 200);
+  const started = await startRes.json();
+  assert.equal(started.event.status, 'in_progress');
+  assert.equal(started.currentStopId, 1);
+
+  const reloadRes = await handler(new Request('https://example.netlify.app/api/state'));
+  const reloaded = await reloadRes.json();
+  assert.equal(reloaded.event.status, 'in_progress');
+  assert.equal(reloaded.stops[0].status, 'next_location');
 });

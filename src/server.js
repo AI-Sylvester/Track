@@ -1,8 +1,8 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { isPinValid } from './auth.js';
 import { StateError, StateStore } from './state.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -19,17 +19,6 @@ function loadEnvIfPresent() {
       // Ignore malformed .env and rely on process.env defaults.
     }
   }
-}
-
-function sha256(value) {
-  return crypto.createHash('sha256').update(String(value)).digest();
-}
-
-function isPinValid(providedPin, expectedPin) {
-  if (typeof providedPin !== 'string' || providedPin.length === 0) {
-    return false;
-  }
-  return crypto.timingSafeEqual(sha256(providedPin), sha256(expectedPin));
 }
 
 export function createApp(options = {}) {
